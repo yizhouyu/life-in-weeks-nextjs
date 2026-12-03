@@ -465,6 +465,13 @@ export function createLifeEvents(sensitiveDates: SensitiveDates, derivedConfig: 
         category: "travel"
       }
     ],
+    "2026-11-25": [
+      {
+        headline: "🌋 Guatemala & Belize",
+        description: "Antigua, a night camped on Acatenango facing Fuego, the Maya temples of Tikal, and the ATM cave in Belize.",
+        category: "travel"
+      }
+    ],
     ...(APP_CONFIG.showLifeExpectancy ? {
       [derivedConfig.lifeExpectancyDate]: [
         {
