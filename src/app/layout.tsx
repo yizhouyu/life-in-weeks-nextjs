@@ -14,18 +14,26 @@ const YZY_FAVICON =
 // Runs before paint so there is no flash of the wrong theme.
 const THEME_SCRIPT = `(function(){var t=null;try{t=new URLSearchParams(location.search).get('theme')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=localStorage.getItem('theme')}catch(e){}}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)})();`;
 
+const CANONICAL = "https://yizhouyu.dev/weeks/";
+
 export const metadata: Metadata = {
   title: "Life in Weeks · YZY",
   description: "A visual map of my life, where each week I've been alive is a little box.",
   icons: {
     icon: YZY_FAVICON,
   },
+  // The page lives at yizhouyu.dev/weeks/ (proxied); the *.vercel.app address serves the same page and must point
+  // search engines here. Absolute URLs: a relative one would resolve against the Vercel host.
+  alternates: {
+    canonical: CANONICAL,
+  },
   openGraph: {
     title: "Life in Weeks",
     description: "A visual map of my life, where each week I've been alive is a little box.",
+    url: CANONICAL,
     images: [
       {
-        url: "/screencapture-localhost-3001-2025-06-15-20_26_45.png",
+        url: CANONICAL + "screencapture-localhost-3001-2025-06-15-20_26_45.png",
         width: 1200,
         height: 630,
         alt: "Life in Weeks - Visual timeline of Yizhou Yu's life",
@@ -36,7 +44,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Life in Weeks",
     description: "A visual map of my life, where each week I've been alive is a little box.",
-    images: ["/screencapture-localhost-3001-2025-06-15-20_26_45.png"],
+    images: [CANONICAL + "screencapture-localhost-3001-2025-06-15-20_26_45.png"],
   },
 };
 
