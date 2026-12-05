@@ -16,6 +16,13 @@ const THEME_SCRIPT = `(function(){var t=null;try{t=new URLSearchParams(location.
 
 const CANONICAL = "https://yizhouyu.dev/weeks/";
 
+// Visitor counts in GoatCounter, the same account and rules as the other pages of yizhouyu.dev (/trip/, /vlogs/,
+// /demo/visa/): only on yizhouyu.dev (not on Vercel previews or localhost), not in automated browsers, not with Do Not
+// Track / Global Privacy Control, not in a browser opted out with ?notrack=1 (?notrack=0 counts again; the same
+// localStorage switch as /trip/ and /vlogs/, which share this origin). What is sent: the path only (no query, no #) and
+// a fixed title, so nothing typed or personal leaves the page. GoatCounter sets no cookies.
+const GOATCOUNTER_SCRIPT = `(function(){try{var n=navigator;if(location.hostname!=='yizhouyu.dev')return;if(n.webdriver||/HeadlessChrome|Lighthouse/i.test(n.userAgent))return;if(n.doNotTrack==='1'||window.doNotTrack==='1'||n.globalPrivacyControl===true)return;var m=location.search.match(/[?&]notrack=([01])/);try{if(m)localStorage.setItem('trip.notrack',m[1]);if(localStorage.getItem('trip.notrack')==='1')return}catch(e){}var s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.setAttribute('data-goatcounter','https://yizhouyu.goatcounter.com/count');s.setAttribute('data-goatcounter-settings','{"no_onload":true}');s.onload=function(){var g=window.goatcounter;if(g&&typeof g.count==='function')g.count({path:location.pathname,title:'weeks'})};document.head.appendChild(s)}catch(e){}})();`;
+
 export const metadata: Metadata = {
   title: "Life in Weeks · YZY",
   description: "A visual map of my life, where each week I've been alive is a little box.",
@@ -67,6 +74,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: GOATCOUNTER_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href={ARCHIVO_CSS} />
