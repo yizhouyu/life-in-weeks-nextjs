@@ -1,6 +1,7 @@
 // Life Events Data - Personal Life Timeline (with privacy protection for sensitive dates)
 
 import { APP_CONFIG } from '../config/app-config'
+import { birthdayWeeks } from '../lib/public-timeline'
 
 // Sensitive dates interface - these will be provided by server-side configuration
 export interface SensitiveDates {
@@ -47,12 +48,12 @@ export interface LifeEvent {
 export type EventsData = Record<string, LifeEvent[]>
 
 // Weeks configuration interface  
+// What the grid needs, and all the browser gets: the years, and the Sunday of each birthday's week (never the birth date)
 export interface WeeksConfig {
-  startDate: string
-  endYear: number
   startYear: number
-  startMonth: string
-  startDay: string
+  endYear: number
+  /** birthdayWeeks[age]: the Sunday that starts the week of that birthday ('YYYY-MM-DD'); [0] is the week of birth */
+  birthdayWeeks: string[]
 }
 
 // Function to create life events with sensitive dates and derived config
@@ -496,11 +497,9 @@ export function createLifeEvents(sensitiveDates: SensitiveDates, derivedConfig: 
 // Function to create weeks config with sensitive birth date
 export function createWeeksConfig(birthDate: string, derivedConfig: { endYear: number }): WeeksConfig {
   return {
-    startDate: birthDate,
-    endYear: derivedConfig.endYear,
     startYear: parseInt(birthDate.split('-')[0]),
-    startMonth: birthDate.split('-')[1],
-    startDay: birthDate.split('-')[2]
+    endYear: derivedConfig.endYear,
+    birthdayWeeks: birthdayWeeks(birthDate, derivedConfig.endYear),
   }
 }
 

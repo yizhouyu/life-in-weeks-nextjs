@@ -13,7 +13,10 @@ import { EventsData, WeeksConfig } from '../data/life-events'
 interface LifeWeeksClientProps {
   lifeEvents: EventsData
   weeksConfig: WeeksConfig
-  derivedConfig: DerivedConfig
+  /** the two years the decade nav needs (never the birth date) */
+  years: Pick<DerivedConfig, 'birthYear' | 'endYear'>
+  /** weeks lived at the server's render (the same number /api/weeks gives) */
+  weeksLived: number
   /** Timestamp of the server render, so the first client render hydrates identically. */
   renderedAt: number
 }
@@ -25,7 +28,7 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
  * Client Component for Life in Weeks visualization
  * Handles interactive state like compact mode toggle and event filters
  */
-export function LifeWeeksClient({ lifeEvents, weeksConfig, derivedConfig, renderedAt }: LifeWeeksClientProps) {
+export function LifeWeeksClient({ lifeEvents, weeksConfig, years, weeksLived, renderedAt }: LifeWeeksClientProps) {
   const [isCompactMode, setIsCompactMode] = useState<boolean>(APP_CONFIG.defaultCompactMode)
   const [now, setNow] = useState<number>(renderedAt)
 
@@ -58,7 +61,7 @@ export function LifeWeeksClient({ lifeEvents, weeksConfig, derivedConfig, render
       <main className="page life-in-weeks">
         <IntroContent
           lifeEvents={lifeEvents}
-          weeksConfig={weeksConfig}
+          weeksLived={weeksLived}
           now={now}
         />
         <EventFilter
@@ -66,7 +69,7 @@ export function LifeWeeksClient({ lifeEvents, weeksConfig, derivedConfig, render
           setFilters={setFilters}
         />
         <StickyHeader
-          derivedConfig={derivedConfig}
+          years={years}
           gridRef={gridRef}
           isCompactMode={isCompactMode}
           setIsCompactMode={setIsCompactMode}

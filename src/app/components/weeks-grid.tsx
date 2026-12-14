@@ -9,7 +9,6 @@ import { worldEvents } from '../data/world-events'
 import { usPresidents } from '../data/us-presidents'
 import { APP_CONFIG } from '../config/app-config'
 import { EventFilters } from './event-filter'
-import { formatDateString, getAge, getWeekStartSunday } from '../utils/date-processing'
 import { 
   GridBox, 
   processBoxesIntoRows, 
@@ -95,7 +94,11 @@ interface WeeksGridProps {
   now: number
 }
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+const WEEK_MS = 7 * DAY_MS
+// dates of the grid as 'YYYY-MM-DD' at midnight UTC, so every time zone builds the same weeks
+const utcDay = (s: string) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) }
+const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10)
 
 // useLayoutEffect warns during SSR; fall back to useEffect on the server.
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
@@ -154,7 +157,6 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
     measureContainer()
   }, [isCompactMode, measureContainer])
   
-  const startDate = new Date(weeksConfig.startDate)
   
   // Generate milestone colors from the life events
   const milestoneColors = generateMilestoneColors(lifeEvents)
@@ -170,57 +172,35 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
   // Generate all boxes chronologically
   const allBoxes: GridBox[] = []
   
-  // Process each year from start to end
+  // Process each year from start to end. A year of the grid runs from the week of one birthday to the week before the
+  // next (weeksConfig.birthdayWeeks: the Sunday of each birthday's week; the browser never gets the birth date itself).
   for (let year = weeksConfig.startYear; year <= weeksConfig.endYear; year++) {
     const age = year - weeksConfig.startYear
-    
+    const yearStart = utcDay(weeksConfig.birthdayWeeks[age])
+    const nextStart = utcDay(weeksConfig.birthdayWeeks[age + 1])
+
     // Add birthday box if not the birth year
     if (age > 0) {
-      const birthdayDate = new Date(year, startDate.getMonth(), startDate.getDate())
-      const birthdayDateStr = formatDateString(birthdayDate)
-      
       const birthdayBox: GridBox = {
         type: 'birthday',
         label: createBirthdayLabel(age, year, isCompactMode),
-        date: birthdayDateStr,
-        tooltip: createBirthdayTooltip(birthdayDateStr, age),
+        date: weeksConfig.birthdayWeeks[age], // (the Sunday of its week, for ordering and colour; not shown)
+        tooltip: createBirthdayTooltip(age, yearStart + WEEK_MS <= now ? 'past' : yearStart > now ? 'future' : 'this-week'),
         borderClass: 'btn',
         backgroundClass: 'custom-color', // We'll apply inline styles
         age,
         year
       }
-      
+
       allBoxes.push(birthdayBox)
     }
-    
-    // Process all 53 weeks in the year (0-52)
+
+    // Every week of that year (at most 53)
     for (let week = 0; week <= 52; week++) {
-      let weekDate: Date
-      
-      if (age === 0) {
-        // For birth year, start from the week containing the birth date
-        if (week === 0) {
-          // Week 0 is the week containing the birth date
-          weekDate = getWeekStartSunday(startDate)
-        } else {
-          // Subsequent weeks are 7 days apart from week 0
-          const baseWeek = getWeekStartSunday(startDate)
-          weekDate = new Date(baseWeek)
-          weekDate.setDate(weekDate.getDate() + (week * 7))
-        }
-      } else {
-        // For other years, start from anniversary date
-        const anniversaryDate = new Date(year, startDate.getMonth(), startDate.getDate())
-        anniversaryDate.setDate(anniversaryDate.getDate() + (week * 7))
-        weekDate = getWeekStartSunday(anniversaryDate)
-      }
-      
-      // Skip if this week is beyond the next birthday
-      const nextBirthday = new Date(year + 1, startDate.getMonth(), startDate.getDate())
-      if (weekDate >= nextBirthday) continue
-      
-      const weekDateStr = formatDateString(weekDate)
-      const weekAge = getAge(weekDate, startDate)
+      const weekStart = yearStart + week * WEEK_MS
+      if (weekStart >= nextStart) break
+      const weekDateStr = isoDay(weekStart)
+      const weekAge = age
       
       // Date formatting now working correctly
       
@@ -230,14 +210,7 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
       
       // Also check each day within this week for events (like Gina's implementation)
       for (let day = 0; day < 7; day++) {
-        const dayDate = new Date(weekDate)
-        dayDate.setDate(dayDate.getDate() + day)
-        
-        // Don't check dates beyond next birthday
-        const nextBirthday = new Date(year + 1, startDate.getMonth(), startDate.getDate())
-        if (dayDate >= nextBirthday) break
-        
-        const dayDateStr = formatDateString(dayDate)
+        const dayDateStr = isoDay(weekStart + day * DAY_MS)
         const eventsForDay = mergedEvents[dayDateStr]
         
         if (eventsForDay && eventsForDay.length > 0) {
@@ -396,6 +369,41 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
   let lastYearLabel = -1
   const seenDecades = new Set<number>()
 
+  // Keyboard: the grid is one stop for Tab (this week's box, else the first), and the arrow keys move inside it (Left/Right
+  // one week, Up/Down a row, Home/End the ends of a row). Thousands of boxes each taking a Tab press made the page unusable
+  // from the keyboard.
+  const nowIndex = allRows.flat().findIndex(b => {
+    if (b.type === 'birthday') return false
+    const t = parseLocalDate(b.date).getTime()
+    return t <= now && now < t + WEEK_MS
+  })
+  let cellIndex = -1
+  const onGridKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const from = e.target as HTMLElement
+    if (!(from instanceof HTMLButtonElement) || !from.closest('.row-cells')) return
+    const row = from.closest('.row-wrapper')
+    const inRow = (r: Element | null) => (r ? Array.from(r.querySelectorAll<HTMLButtonElement>('.row-cells button')) : [])
+    const cells = inRow(row)
+    let to: HTMLButtonElement | undefined
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const all = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('.row-cells button'))
+      to = all[all.indexOf(from) + (e.key === 'ArrowRight' ? 1 : -1)]
+    } else if (e.key === 'Home') to = cells[0]
+    else if (e.key === 'End') to = cells[cells.length - 1]
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      let r = row
+      do { r = e.key === 'ArrowDown' ? r?.nextElementSibling ?? null : r?.previousElementSibling ?? null } while (r && !r.classList.contains('row-wrapper'))
+      const x = from.getBoundingClientRect().left + from.offsetWidth / 2
+      let best = Infinity
+      for (const c of inRow(r)) { const b = c.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - x); if (d < best) { best = d; to = c } }
+    } else return
+    e.preventDefault()
+    if (!to) return
+    from.tabIndex = -1
+    to.tabIndex = 0
+    to.focus()
+  }
+
   return (
     <div 
       ref={(el) => {
@@ -410,6 +418,9 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
       }}
       className={`weeks-grid-container ${isCompactMode ? 'compact-mode' : 'standard-mode'} ${containerWidth > 0 ? 'is-ready' : ''}`}
       style={{ '--gutter': `${gutter}px` } as React.CSSProperties}
+      role="group"
+      aria-label="Every week of my life, one box each. Arrow keys move between weeks."
+      onKeyDown={onGridKey}
     >
       {allRows.map((row, globalRowIndex) => {
         // Year gutter: calendar year of the row's first week, shown when it changes
@@ -456,9 +467,11 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
                   box.milestone ? 'is-milestone' : '',
                 ].filter(Boolean).join(' ')
 
+                cellIndex++
                 return (
                   <WeekBox
                     key={`${box.date}-${boxIndex}`}
+                    tabIndex={cellIndex === Math.max(0, nowIndex) ? 0 : -1}
                     box={box}
                     className={classes}
                     style={{ '--ph': phase } as React.CSSProperties}
