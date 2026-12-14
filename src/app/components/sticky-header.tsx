@@ -10,13 +10,13 @@ import { DerivedConfig } from '../config/app-config'
 import { CompactToggle } from './compact-toggle'
 
 interface StickyHeaderProps {
-  derivedConfig: DerivedConfig
+  years: Pick<DerivedConfig, 'birthYear' | 'endYear'>
   gridRef: RefObject<HTMLDivElement | null>
   isCompactMode: boolean
   setIsCompactMode: (compact: boolean) => void
 }
 
-export function StickyHeader({ derivedConfig, gridRef, isCompactMode, setIsCompactMode }: StickyHeaderProps) {
+export function StickyHeader({ years, gridRef, isCompactMode, setIsCompactMode }: StickyHeaderProps) {
   const [activeDecade, setActiveDecade] = useState('decade-0')
   const [isStuck, setIsStuck] = useState(false)
   const barRef = useRef<HTMLDivElement>(null)
@@ -67,7 +67,7 @@ export function StickyHeader({ derivedConfig, gridRef, isCompactMode, setIsCompa
     }
   }, [activeDecade])
 
-  const decades = getDecadeMilestones(derivedConfig.endYear, derivedConfig.birthYear)
+  const decades = getDecadeMilestones(years.endYear, years.birthYear)
 
   return (
     <div ref={barRef} className={`sticky-top ${isStuck ? 'is-stuck' : ''}`}>

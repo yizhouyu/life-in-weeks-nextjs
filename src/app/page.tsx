@@ -20,6 +20,8 @@ import { SERVER_CONFIG } from './lib/server-config'
 import { createLifeEvents, createWeeksConfig, SensitiveDates } from './data/life-events'
 import { createDerivedConfig } from './config/app-config'
 import { LifeWeeksClient } from './components/life-weeks-client'
+import { publicEvents } from './lib/public-timeline'
+import { weeksLived } from './utils/weeks-lived'
 import './weeks.css'
 
 // Rendered for every visit, never once at build time: a prebuilt page showed the week count of the day it was built
@@ -42,20 +44,21 @@ export default function HomePage() {
   // Create derived configuration from birth date
   const derivedConfig = createDerivedConfig(sensitiveDates.birthDate)
   
-  // Create life events with sensitive dates
-  const lifeEvents = createLifeEvents(sensitiveDates, derivedConfig)
-  
-  // Create weeks configuration
+  // Only week-level data goes to the browser (lib/public-timeline.ts): the events on the birth date's day and month move to
+  // the Sunday of their week, the grid gets the week of each birthday, the header gets two years, the hero the count.
+  const lifeEvents = publicEvents(createLifeEvents(sensitiveDates, derivedConfig), sensitiveDates.birthDate)
   const weeksConfig = createWeeksConfig(sensitiveDates.birthDate, derivedConfig)
+  const years = { birthYear: derivedConfig.birthYear, endYear: derivedConfig.endYear }
 
-  // The visitor's clock takes over after hydration; the week count is the same either way (see utils/weeks-lived.ts)
+  // The visitor's clock takes over after hydration for "this week"; the count is the server's, the same as /api/weeks
   const renderedAt = Date.now()
 
   return (
-    <LifeWeeksClient 
+    <LifeWeeksClient
       lifeEvents={lifeEvents}
       weeksConfig={weeksConfig}
-      derivedConfig={derivedConfig}
+      years={years}
+      weeksLived={weeksLived(sensitiveDates.birthDate, renderedAt)}
       renderedAt={renderedAt}
     />
   )

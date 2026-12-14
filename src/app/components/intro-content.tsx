@@ -1,12 +1,12 @@
 'use client'
 
 import React from 'react'
-import { EventsData, WeeksConfig } from '../data/life-events'
-import { weeksLived as countWeeks } from '../utils/weeks-lived'
+import { EventsData } from '../data/life-events'
 
 interface IntroContentProps {
   lifeEvents: EventsData
-  weeksConfig: WeeksConfig
+  /** counted on the server (utils/weeks-lived.ts), the same number as /api/weeks */
+  weeksLived: number
   now: number
 }
 
@@ -17,8 +17,7 @@ function parseLocalDate(dateString: string): Date {
 
 const fmt = (n: number) => n.toLocaleString('en-US')
 
-export function IntroContent({ lifeEvents, weeksConfig, now }: IntroContentProps) {
-  const weeksLived = countWeeks(weeksConfig.startDate, now)
+export function IntroContent({ lifeEvents, weeksLived, now }: IntroContentProps) {
   const trips = Object.entries(lifeEvents).reduce(
     (n, [date, events]) => n + (parseLocalDate(date).getTime() <= now ? events.filter(e => e.category === 'travel').length : 0),
     0

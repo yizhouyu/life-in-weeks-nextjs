@@ -388,12 +388,11 @@ export function createBirthdayLabel(age: number, year: number, compactMode: bool
 }
 
 /**
- * Create birthday tooltip matching Gina's format
+ * The tooltip of a birthday's age marker. It never names the date (the birth date stays on the server): "Birthday ·
+ * Turned 25", "Birthday · Turns 25" (this week), "Turns 85" (a future one).
  */
-export function createBirthdayTooltip(date: string, age: number, future: boolean = false): string {
-  const formattedDate = formatTooltipDateLocal(date, true)
-  const yearText = age === 1 ? "year" : "years"
-  return `${formattedDate} – ${future ? 'Turns' : 'Turned'} ${age} ${yearText} old`
+export function createBirthdayTooltip(age: number, when: 'past' | 'this-week' | 'future'): string {
+  return when === 'past' ? `Birthday · Turned ${age}` : when === 'this-week' ? `Birthday · Turns ${age}` : `Turns ${age}`
 }
 
 /**
