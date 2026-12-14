@@ -390,10 +390,10 @@ export function createBirthdayLabel(age: number, year: number, compactMode: bool
 /**
  * Create birthday tooltip matching Gina's format
  */
-export function createBirthdayTooltip(date: string, age: number): string {
+export function createBirthdayTooltip(date: string, age: number, future: boolean = false): string {
   const formattedDate = formatTooltipDateLocal(date, true)
   const yearText = age === 1 ? "year" : "years"
-  return `${formattedDate} – Turned ${age} ${yearText} old`
+  return `${formattedDate} – ${future ? 'Turns' : 'Turned'} ${age} ${yearText} old`
 }
 
 /**

@@ -2,14 +2,13 @@
 
 import React from 'react'
 import { EventsData, WeeksConfig } from '../data/life-events'
+import { weeksLived as countWeeks } from '../utils/weeks-lived'
 
 interface IntroContentProps {
   lifeEvents: EventsData
   weeksConfig: WeeksConfig
   now: number
 }
-
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
 function parseLocalDate(dateString: string): Date {
   const [y, m, d] = dateString.split('-').map(Number)
@@ -19,9 +18,7 @@ function parseLocalDate(dateString: string): Date {
 const fmt = (n: number) => n.toLocaleString('en-US')
 
 export function IntroContent({ lifeEvents, weeksConfig, now }: IntroContentProps) {
-  const start = parseLocalDate(weeksConfig.startDate).getTime()
-
-  const weeksLived = Math.max(0, Math.floor((now - start) / WEEK_MS))
+  const weeksLived = countWeeks(weeksConfig.startDate, now)
   const trips = Object.entries(lifeEvents).reduce(
     (n, [date, events]) => n + (parseLocalDate(date).getTime() <= now ? events.filter(e => e.category === 'travel').length : 0),
     0

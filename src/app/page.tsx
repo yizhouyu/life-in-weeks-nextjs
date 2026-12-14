@@ -22,6 +22,10 @@ import { createDerivedConfig } from './config/app-config'
 import { LifeWeeksClient } from './components/life-weeks-client'
 import './weeks.css'
 
+// Rendered for every visit, never once at build time: a prebuilt page showed the week count of the day it was built
+// until the browser corrected it, so the number changed in front of the visitor.
+export const dynamic = 'force-dynamic'
+
 /**
  * Main HomePage Server Component
  * 
@@ -44,7 +48,7 @@ export default function HomePage() {
   // Create weeks configuration
   const weeksConfig = createWeeksConfig(sensitiveDates.birthDate, derivedConfig)
 
-  // The client swaps this for the visitor's clock right after hydration
+  // The visitor's clock takes over after hydration; the week count is the same either way (see utils/weeks-lived.ts)
   const renderedAt = Date.now()
 
   return (

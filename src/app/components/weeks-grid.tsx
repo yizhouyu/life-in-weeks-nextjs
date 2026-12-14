@@ -183,7 +183,7 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
         type: 'birthday',
         label: createBirthdayLabel(age, year, isCompactMode),
         date: birthdayDateStr,
-        tooltip: createBirthdayTooltip(birthdayDateStr, age),
+        tooltip: createBirthdayTooltip(birthdayDateStr, age, birthdayDate.getTime() > now),
         borderClass: 'btn',
         backgroundClass: 'custom-color', // We'll apply inline styles
         age,
@@ -215,9 +215,10 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
         weekDate = getWeekStartSunday(anniversaryDate)
       }
       
-      // Skip if this week is beyond the next birthday
+      // Skip if this week is beyond the next birthday. The week that holds the next birthday belongs to the next year (it is
+      // that year's first week, right after its age marker); listing it here too drew it twice, once on each side of the marker.
       const nextBirthday = new Date(year + 1, startDate.getMonth(), startDate.getDate())
-      if (weekDate >= nextBirthday) continue
+      if (weekDate >= getWeekStartSunday(nextBirthday)) continue
       
       const weekDateStr = formatDateString(weekDate)
       const weekAge = getAge(weekDate, startDate)
@@ -396,6 +397,41 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
   let lastYearLabel = -1
   const seenDecades = new Set<number>()
 
+  // Keyboard: the grid is one stop for Tab (this week's box, else the first), and the arrow keys move inside it (Left/Right
+  // one week, Up/Down a row, Home/End the ends of a row). Thousands of boxes each taking a Tab press made the page unusable
+  // from the keyboard.
+  const nowIndex = allRows.flat().findIndex(b => {
+    if (b.type === 'birthday') return false
+    const t = parseLocalDate(b.date).getTime()
+    return t <= now && now < t + WEEK_MS
+  })
+  let cellIndex = -1
+  const onGridKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const from = e.target as HTMLElement
+    if (!(from instanceof HTMLButtonElement) || !from.closest('.row-cells')) return
+    const row = from.closest('.row-wrapper')
+    const inRow = (r: Element | null) => (r ? Array.from(r.querySelectorAll<HTMLButtonElement>('.row-cells button')) : [])
+    const cells = inRow(row)
+    let to: HTMLButtonElement | undefined
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const all = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('.row-cells button'))
+      to = all[all.indexOf(from) + (e.key === 'ArrowRight' ? 1 : -1)]
+    } else if (e.key === 'Home') to = cells[0]
+    else if (e.key === 'End') to = cells[cells.length - 1]
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      let r = row
+      do { r = e.key === 'ArrowDown' ? r?.nextElementSibling ?? null : r?.previousElementSibling ?? null } while (r && !r.classList.contains('row-wrapper'))
+      const x = from.getBoundingClientRect().left + from.offsetWidth / 2
+      let best = Infinity
+      for (const c of inRow(r)) { const b = c.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - x); if (d < best) { best = d; to = c } }
+    } else return
+    e.preventDefault()
+    if (!to) return
+    from.tabIndex = -1
+    to.tabIndex = 0
+    to.focus()
+  }
+
   return (
     <div 
       ref={(el) => {
@@ -410,6 +446,9 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
       }}
       className={`weeks-grid-container ${isCompactMode ? 'compact-mode' : 'standard-mode'} ${containerWidth > 0 ? 'is-ready' : ''}`}
       style={{ '--gutter': `${gutter}px` } as React.CSSProperties}
+      role="group"
+      aria-label="Every week of my life, one box each. Arrow keys move between weeks."
+      onKeyDown={onGridKey}
     >
       {allRows.map((row, globalRowIndex) => {
         // Year gutter: calendar year of the row's first week, shown when it changes
@@ -456,9 +495,11 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
                   box.milestone ? 'is-milestone' : '',
                 ].filter(Boolean).join(' ')
 
+                cellIndex++
                 return (
                   <WeekBox
                     key={`${box.date}-${boxIndex}`}
+                    tabIndex={cellIndex === Math.max(0, nowIndex) ? 0 : -1}
                     box={box}
                     className={classes}
                     style={{ '--ph': phase } as React.CSSProperties}

@@ -49,12 +49,12 @@ export function ThemeToggle() {
       onClick={toggle}
       data-state={shown}
       aria-label={`Theme: ${shown}. Switch to ${shown === 'dark' ? 'light' : 'dark'}`}
+      title={`Switch to ${shown === 'dark' ? 'light' : 'dark'} theme`}
     >
       <svg className="tt-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
         <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.4" />
         <path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
       </svg>
-      <span className="tt-label">{shown === 'dark' ? 'Dark' : 'Light'}</span>
     </button>
   )
 }

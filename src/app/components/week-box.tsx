@@ -12,9 +12,10 @@ interface WeekBoxProps {
   className?: string
   style?: React.CSSProperties
   isCompactMode?: boolean
+  tabIndex?: number
 }
 
-export function WeekBox({ box, className = '', style = {}, isCompactMode = false }: WeekBoxProps) {
+export function WeekBox({ box, className = '', style = {}, isCompactMode = false, tabIndex }: WeekBoxProps) {
   const compactClass = isCompactMode ? 'compact-cell' : ''
   const baseClasses = `btn ${box.type} ${box.borderClass} ${box.backgroundClass} ${compactClass}`
   const fullClassName = `${baseClasses} ${className}`.trim()
@@ -41,6 +42,7 @@ export function WeekBox({ box, className = '', style = {}, isCompactMode = false
       className={finalClassName}
       data-date={box.date}
       style={style}
+      tabIndex={tabIndex}
     >
       {box.label}
     </button>

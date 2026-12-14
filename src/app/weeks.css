@@ -75,6 +75,8 @@ ul { list-style: none; }
 .nav .brand .yzy { font: 900 26px/1 var(--font); font-stretch: 112%; letter-spacing: .01em; }
 .nav .brand .who { font: 600 13px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .nav .cells { display: flex; }
+/* pages of their own (Writing, Demos, Vlogs, Weeks) | sections of the home page (Now, About, Work), as on yizhouyu.dev */
+.nav .nav-sep { flex: none; width: 8px; border-left: 1px solid var(--line); background: var(--bg-2); }
 .nav .cells a, .nav .tt { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 20px; border: 0; border-left: 1px solid var(--line); font: 600 13px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--ink); background: none; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
 .nav .cells a:hover, .nav .tt:hover { background: var(--accent); color: var(--on-accent); }
 .nav .cells a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); }
@@ -270,8 +272,14 @@ a.btn.primary:hover > .arrow { transform: translateY(2px); }
 }
 @media (max-width: 900px) {
   .frame { padding: 10px; }
+  .nav { flex-wrap: wrap; }
   .nav .brand { height: 56px; }
-  .nav .cells a, .nav .tt { height: 56px; padding: 0 14px; }
+  .nav .tt { order: 2; height: 56px; padding: 0 14px; }
+  /* the links on a row of their own that scrolls sideways, as on yizhouyu.dev: one line, never two */
+  .nav .cells { order: 3; width: 100%; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .nav .cells::-webkit-scrollbar { display: none; }
+  .nav .cells a { height: 48px; padding: 0 16px; }
+  .nav .cells a:first-child { border-left: 0; }
   .hero { display: flex; flex-direction: column; }
   .hero-main { padding: 40px var(--gut) 36px; }
   .rail { border-left: 0; border-top: 1px solid var(--line); padding: 0; }
@@ -302,8 +310,6 @@ a.btn.primary:hover > .arrow { transform: translateY(2px); }
   .row-year { font-size: 9.5px; }
 }
 @media (max-width: 520px) {
-  .nav .cells a:not([aria-current]) { display: none; }
-  .nav .tt .tt-label { display: none; }
   .hero h1 { font-size: 13.4vw; }
   .hero .lede { font-size: 19px; }
   .hero .credits { font-size: 14.5px; }
