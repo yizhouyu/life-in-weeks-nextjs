@@ -86,7 +86,7 @@ Sensitive personal dates (birth date, marriage, etc.) are **never exposed to cli
 
 **Required Environment Variables** (in `.env.local`):
 ```bash
-REAL_BIRTH_DATE=YYYY-MM-DD
+REAL_BIRTH_DATE=YYYY-MM-DD   # only the year and month are read; YYYY-MM works too
 ```
 
 ### Data Flow Architecture
@@ -341,7 +341,7 @@ export default {
 
 **Environment Variables**:
 1. Go to Vercel dashboard → Project Settings → Environment Variables
-2. Required: `REAL_BIRTH_DATE=YYYY-MM-DD`
+2. Required: `REAL_BIRTH_DATE=YYYY-MM-DD` (only the year and month are read; the timeline starts on the 1st of that month)
 
 **Domain Configuration**:
 - Do NOT add `yizhouyu.dev` as a custom domain in Vercel

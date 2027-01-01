@@ -66,7 +66,7 @@ This codebase implements **privacy-first architecture** where sensitive personal
 1. **Create `.env.local`** (git-ignored):
 ```bash
 # Required environment variables for sensitive dates
-REAL_BIRTH_DATE=YYYY-MM-DD
+REAL_BIRTH_DATE=YYYY-MM-DD   # only the year and month are read; YYYY-MM works too
 ```
 
 2. **Configure display settings** in `src/app/config/app-config.ts`:
@@ -86,7 +86,7 @@ export const APP_CONFIG = {
 ### Vercel/Production Deployment
 
 1. Add environment variables in Vercel dashboard → Project Settings → Environment Variables
-2. Required: `REAL_BIRTH_DATE=YYYY-MM-DD`
+2. Required: `REAL_BIRTH_DATE=YYYY-MM-DD` (only the year and month are read; the timeline starts on the 1st of that month)
 3. Git push triggers automatic deployment
 
 ## Adding Life Events

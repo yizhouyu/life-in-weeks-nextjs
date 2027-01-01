@@ -1,15 +1,14 @@
-// Server-side configuration for sensitive data
-// This file runs only on the server and is not exposed to the client
-
-// Get date from environment variable - server-side only
-function getRequiredDate(envVar: string): string {
-  if (process.env[envVar]) {
-    return process.env[envVar]!
-  }
-  throw new Error(`Environment variable ${envVar} is required for sensitive dates. Please check your .env.local file.`)
+// Server-side configuration. Runs only on the server.
+//
+// The timeline starts on the first day of the birth month: REAL_BIRTH_DATE ('YYYY-MM-DD' or 'YYYY-MM') gives the year and
+// month, and nothing else of it is used. Every year of the grid, the hero count and both APIs count from that day.
+function startOfBirthMonth(): string {
+  const m = /^(\d{4})-(\d{2})/.exec(process.env.REAL_BIRTH_DATE || '')
+  if (!m) throw new Error('Environment variable REAL_BIRTH_DATE (YYYY-MM-DD or YYYY-MM) is required. Please check your .env.local file.')
+  return `${m[1]}-${m[2]}-01`
 }
 
-// Server-side sensitive dates configuration
 export const SERVER_CONFIG = {
-  BIRTH_DATE: getRequiredDate("REAL_BIRTH_DATE")
+  /** 'YYYY-MM-01': the first day of the birth month */
+  START_DATE: startOfBirthMonth(),
 }
