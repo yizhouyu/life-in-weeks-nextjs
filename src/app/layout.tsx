@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     url: CANONICAL,
     images: [
       {
-        url: CANONICAL + "screencapture-localhost-3001-2025-06-15-20_26_45.png",
+        url: CANONICAL + "weeks-share.png",
         width: 1200,
         height: 630,
         alt: "Life in Weeks - Visual timeline of Yizhou Yu's life",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Life in Weeks",
     description: "A visual map of my life, where each week I've been alive is a little box.",
-    images: [CANONICAL + "screencapture-localhost-3001-2025-06-15-20_26_45.png"],
+    images: [CANONICAL + "weeks-share.png"],
   },
 };
 
