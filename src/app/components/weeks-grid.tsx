@@ -204,83 +204,56 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
       
       // Date formatting now working correctly
       
-      // Check if this week has any events on the week start date
-      let eventsForWeek = mergedEvents[weekDateStr]
-      let actualEventDate = weekDateStr // Default to week start
-      
-      // Also check each day within this week for events (like Gina's implementation)
+      // Every event of this week, day by day. Several can share a week (a trip and a new job, say): all of them are
+      // shown in the week's box, one after the other, and all of them are in its tooltip.
+      const eventsForWeek: MergedEvent[] = []
+      let actualEventDate = weekDateStr // the first day with an event
       for (let day = 0; day < 7; day++) {
         const dayDateStr = isoDay(weekStart + day * DAY_MS)
         const eventsForDay = mergedEvents[dayDateStr]
-        
-        if (eventsForDay && eventsForDay.length > 0) {
-          // Add milestone weeks based on week start dates
-          const milestoneEvents = eventsForDay.filter(e => e.eventType === 'personal' && e.milestone)
-          if (milestoneEvents.length > 0) {
-            // Add the week start date to milestone weeks since that's what the box.date will be
-            milestoneWeeks.add(weekDateStr)
-          }
-          // Use the day's events instead of week events
-          eventsForWeek = eventsForDay
-          actualEventDate = dayDateStr // Store the actual event date
-          break // Use first day with events in this week
-        }
+        if (!eventsForDay || eventsForDay.length === 0) continue
+        if (eventsForWeek.length === 0) actualEventDate = dayDateStr
+        eventsForWeek.push(...eventsForDay)
+        if (eventsForDay.some(e => e.eventType === 'personal' && e.milestone)) milestoneWeeks.add(weekDateStr)
       }
-      
-      if (eventsForWeek && eventsForWeek.length > 0) {
-        // Pick the most important event (milestone first, then first event)
-        const primaryEvent = eventsForWeek.find(e => e.eventType === 'personal' && e.milestone) || eventsForWeek[0]
-        
-        // In compact mode, check if we should show this event
-        if (isCompactMode && !shouldShowInCompact(primaryEvent.headline)) {
-          // Skip this event in compact mode, treat as empty week
-          const weekBox: GridBox = {
-            type: 'week',
-            label: '',
-            date: weekDateStr,
-            tooltip: createTooltip(weekDateStr, undefined),
-            borderClass: 'btn',
-            backgroundClass: 'custom-color',
-            age: weekAge,
-            year
-          }
-          allBoxes.push(weekBox)
-        } else {
-          // Create tooltip only if there are events with descriptions
-          const eventsWithDescriptions = eventsForWeek.filter(e => e.description)
-          const allEventDescriptions = eventsWithDescriptions.length > 0
-            ? eventsWithDescriptions.map(e => {
-                // Add emoji prefix for world/president events to distinguish them
-                const prefix = e.eventType === 'world' ? '🌍 ' :
-                              e.eventType === 'president' ? '🇺🇸 ' : ''
-                return prefix + e.description
-              }).join('\n')
-            : undefined
-          
-          const eventLabel = isCompactMode ? createCompactEventLabel(primaryEvent.headline) : primaryEvent.headline
-          
-          const eventBox: GridBox = {
-            type: 'event',
-            label: eventLabel,
-            date: weekDateStr,
-            tooltip: createTooltip(
-              weekDateStr, 
-              allEventDescriptions, 
-              actualEventDate, 
-              primaryEvent.eventType, 
-              APP_CONFIG.showPersonalEventDates
-            ),
-            borderClass: 'btn',
-            backgroundClass: 'custom-color', // We'll apply inline styles
-            age: weekAge,
-            year,
-            eventType: primaryEvent.eventType, // Use primary event type for styling
-            milestone: primaryEvent.eventType === 'personal' && !!primaryEvent.milestone,
-            headline: primaryEvent.headline
-          }
-          
-          allBoxes.push(eventBox)
+
+      // In compact mode only the events with an emoji get a place in the box (the tooltip still lists every one)
+      const shown = isCompactMode ? eventsForWeek.filter(e => shouldShowInCompact(e.headline)) : eventsForWeek
+
+      if (shown.length > 0) {
+        // The box takes its look from the most important event (a milestone first, then the first event)
+        const primaryEvent = shown.find(e => e.eventType === 'personal' && e.milestone) || shown[0]
+        const several = eventsForWeek.length > 1
+        // Tooltip entries: one per event. With one event, its description under its headline; with several, each
+        // event's headline and description on its own line.
+        const prefix = (e: MergedEvent) => (e.eventType === 'world' ? '🌍 ' : e.eventType === 'president' ? '🇺🇸 ' : '')
+        const entries = eventsForWeek
+          .filter(e => several || e.description)
+          .map(e => prefix(e) + (several ? (e.description ? `${e.headline} — ${e.description}` : e.headline) : e.description))
+        const parts = shown.map(e => (isCompactMode ? createCompactEventLabel(e.headline) : e.headline))
+
+        const eventBox: GridBox = {
+          type: 'event',
+          label: parts.join(isCompactMode ? ' ' : ' · '), // the separators' width, for the row breaking
+          parts,
+          date: weekDateStr,
+          tooltip: createTooltip(
+            weekDateStr,
+            entries.length > 0 ? entries.join('\n') : undefined,
+            actualEventDate,
+            primaryEvent.eventType,
+            APP_CONFIG.showPersonalEventDates
+          ),
+          borderClass: 'btn',
+          backgroundClass: 'custom-color', // We'll apply inline styles
+          age: weekAge,
+          year,
+          eventType: primaryEvent.eventType, // Use primary event type for styling
+          milestone: primaryEvent.eventType === 'personal' && !!primaryEvent.milestone,
+          headline: several ? undefined : primaryEvent.headline
         }
+
+        allBoxes.push(eventBox)
       } else {
         // Empty week box
         const weekBox: GridBox = {

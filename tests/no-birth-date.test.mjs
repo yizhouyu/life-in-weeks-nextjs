@@ -113,6 +113,13 @@ test('the drawn grid never shows the birth date; a birthday says "Turned N" or "
       for (const t of tips) assert.match(t, /^(Birthday · Turned \d+|Birthday · Turns \d+|Turns \d+)$/)
       const dates = await page.$$eval('.row-cells .btn:not(.birthday)', bs => bs.map(b => b.dataset.date))
       assert.equal(new Set(dates).size, dates.length, `${tz}: every week once`)
+      // every event of the timeline has its label in the grid, also when several share a week
+      const html = await (await fetch((await shared()) + '/')).text()
+      const headlines = [...html.matchAll(/\\"headline\\":\\"((?:[^"\\]|\\\\[^"])*)\\"/g)].map(m => JSON.parse(`"${m[1]}"`))
+      assert.ok(headlines.length > 40, 'the headlines were read from the page')
+      const labels = (await page.$$eval('.row-cells .btn.event', bs => bs.map(b => b.textContent))).join('\n')
+      const missing = headlines.filter(h => !labels.includes(h))
+      assert.deepEqual(missing, [], `${tz}: events without a label in the grid`)
     }
   } finally { await browser.close() }
 })

@@ -204,6 +204,8 @@ a.btn.primary:hover > .arrow { transform: translateY(2px); }
 /* Events: white chips on the phase colour, a phase-coloured tick on the left */
 /* Week cells stay near-square; events stretch to take up any slack left in a row */
 .life-in-weeks .btn.event { flex: 1 0 auto; justify-content: flex-start; padding: 0 var(--chip-px); background: var(--bg); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--ph); }
+/* a week with several events: one label each, divided by a hairline (width matched to " · " in grid-layout's row breaking) */
+.life-in-weeks .btn.event .ev-part + .ev-part { margin-left: 9px; padding-left: 9px; box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 40%, transparent); }
 .life-in-weeks .btn.event.ev-world,
 .life-in-weeks .btn.event.ev-president { color: var(--muted); font-weight: 500; }
 .life-in-weeks .btn.event.is-milestone { background: var(--accent); color: var(--on-accent); box-shadow: none; font-weight: 700; }
@@ -226,6 +228,7 @@ a.btn.primary:hover > .arrow { transform: translateY(2px); }
 .compact-mode .tip-trigger { flex-grow: 0; }
 .life-in-weeks .compact-mode .btn.event { justify-content: center; padding: 0 2px; font: 10px/1 var(--emoji), var(--font); box-shadow: inset 0 0 0 1px var(--line); }
 .life-in-weeks .compact-mode .btn.event.is-milestone { box-shadow: none; }
+.life-in-weeks .compact-mode .btn.event .ev-part + .ev-part { margin-left: 2px; padding-left: 0; box-shadow: none; }
 .life-in-weeks .compact-mode .btn.birthday { padding: 0 3px; font-size: 8.5px; letter-spacing: .02em; }
 .life-in-weeks .compact-mode .btn.is-now { animation-name: now-pulse-sm; }
 @keyframes now-pulse-sm {

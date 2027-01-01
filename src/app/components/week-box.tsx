@@ -44,7 +44,9 @@ export function WeekBox({ box, className = '', style = {}, isCompactMode = false
       style={style}
       tabIndex={tabIndex}
     >
-      {box.label}
+      {box.parts && box.parts.length > 1
+        ? box.parts.map((part, i) => <span key={i} className="ev-part">{part}</span>)
+        : box.label}
     </button>
   )
 

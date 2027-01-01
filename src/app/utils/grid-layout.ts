@@ -4,6 +4,7 @@
 export interface GridBox {
   type: 'birthday' | 'event' | 'week'
   label: string
+  parts?: string[]                                 // An event box's labels, one per event of its week
   date: string
   tooltip: string
   borderClass: string
