@@ -172,8 +172,8 @@ export const WeeksGrid = forwardRef<HTMLDivElement, WeeksGridProps>(
   // Generate all boxes chronologically
   const allBoxes: GridBox[] = []
   
-  // Process each year from start to end. A year of the grid runs from the week of one birthday to the week before the
-  // next (weeksConfig.birthdayWeeks: the Sunday of each birthday's week; the browser never gets the birth date itself).
+  // Process each year from start to end. A year of the grid runs from its first week to the week before the next year's
+  // (weeksConfig.birthdayWeeks: the Sunday that starts each year).
   for (let year = weeksConfig.startYear; year <= weeksConfig.endYear; year++) {
     const age = year - weeksConfig.startYear
     const yearStart = utcDay(weeksConfig.birthdayWeeks[age])

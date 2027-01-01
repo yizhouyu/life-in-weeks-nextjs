@@ -27,7 +27,7 @@
       "Bash(curl:*)",
       "Bash(claude mcp add:*)",
       "Bash(claude mcp:*)",
-      "Read(//Users/yizhouyu/**)",
+      "Read(~/**)",
     ],
     "deny": []
   }

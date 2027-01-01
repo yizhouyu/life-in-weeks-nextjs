@@ -6,7 +6,7 @@ import { createLifeEvents } from '../../data/life-events'
 export const dynamic = 'force-dynamic'
 
 export function GET() {
-  const birthDate = SERVER_CONFIG.BIRTH_DATE
+  const birthDate = SERVER_CONFIG.START_DATE
   const events = createLifeEvents({ birthDate }, createDerivedConfig(birthDate))
   const milestones = Object.entries(events)
     .flatMap(([date, list]) => list.filter(e => e.home).map(e => ({

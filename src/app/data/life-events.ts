@@ -48,11 +48,11 @@ export interface LifeEvent {
 export type EventsData = Record<string, LifeEvent[]>
 
 // Weeks configuration interface  
-// What the grid needs, and all the browser gets: the years, and the Sunday of each birthday's week (never the birth date)
+// What the grid needs: the years, and the Sunday that starts each year of the grid
 export interface WeeksConfig {
   startYear: number
   endYear: number
-  /** birthdayWeeks[age]: the Sunday that starts the week of that birthday ('YYYY-MM-DD'); [0] is the week of birth */
+  /** birthdayWeeks[age]: the Sunday that starts that year of the grid ('YYYY-MM-DD'); [0] is the first week */
   birthdayWeeks: string[]
 }
 
