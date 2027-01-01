@@ -117,51 +117,42 @@ test('the drawn grid never shows the birth date; a birthday says "Turned N" or "
   } finally { await browser.close() }
 })
 
-// The way the birth date was once worked out from this page: for every year take the days of the birth month that would
-// put that year's "Age N" marker where it is, keep the days every year agrees on, then narrow them further with the
-// week boundaries, the number of weeks, the hero count and the APIs. Here the app is started once for every day of the
-// month as the birth date, at one fixed moment, and a day stays a candidate while everything it gives matches what the
-// real one gives. All of them have to stay.
-test('every day of the birth month stays a candidate', { skip: local }, async () => {
+// The page and both APIs are the same whichever day of the month is configured.
+test('same output for every configured day of the month', { skip: local }, async () => {
   await stopShared()
   const dir = mkdtempSync(join(tmpdir(), 'weeks-test-'))
   const clock = join(dir, 'now')
   writeFileSync(clock, String(Date.UTC(2026, 0, 15, 12)))
-  const signals = ({ page, weeks, milestones }) => {
-    const markers = JSON.parse((page.match(/birthdayWeeks\\?":(\[[^\]]*\])/) || [, '[]'])[1].replace(/\\"/g, '"'))
-    const cells = markers.slice(1).map((s, i) => (Date.parse(s) - Date.parse(markers[i])) / 6048e5)
-    return { markers, cells: cells.join(','), weeks, milestones, page: hash(page) }
-  }
   const out = new Map()
   try {
-    for (let d = 1; d <= DAYS_IN_MONTH; d++) { // one server at a time
-      const a = await startApp(dayOf(d), clock)
-      try { out.set(d, signals(await look(a.url))) } finally { await a.stop() }
+    const days = Array.from({ length: DAYS_IN_MONTH }, (_, i) => i + 1)
+    for (let i = 0; i < days.length; i += 3) { // at most three servers at once
+      await Promise.all(days.slice(i, i + 3).map(async d => {
+        const a = await startApp(dayOf(d), clock)
+        try {
+          const s = await look(a.url)
+          assert.ok(s.page.includes('weeks-title'), 'the page rendered')
+          out.set(d, hash(s.page) + hash(s.weeks) + hash(s.milestones))
+        } finally { await a.stop() }
+      }))
     }
   } finally { rmSync(dir, { recursive: true, force: true }) }
-  const real = out.get(Number(BIRTH.slice(8, 10)))
-  assert.ok(real.markers.length > 50, 'the markers were read from the page')
-  let candidates = [...out.keys()]
-  const years = real.markers.length
-  for (let y = 0; y < years; y++) candidates = candidates.filter(d => out.get(d).markers[y] === real.markers[y])
-  const byMarkers = candidates.length
-  for (const k of ['cells', 'weeks', 'milestones', 'page']) candidates = candidates.filter(d => out.get(d)[k] === real[k])
-  assert.equal(byMarkers, DAYS_IN_MONTH, `the markers leave ${byMarkers} of ${DAYS_IN_MONTH} days`)
-  assert.equal(candidates.length, DAYS_IN_MONTH, `the page and the APIs leave ${candidates.length} of ${DAYS_IN_MONTH} days`)
+  const ref = out.get(Number(BIRTH.slice(8, 10)))
+  const differ = [...out.values()].filter(k => k !== ref).length
+  assert.equal(differ, 0, `${differ} of ${DAYS_IN_MONTH} days gave a different page or API answer`)
 })
 
-// Looking again every day does not help either: one visit a day for a year (366 days, at noon UTC), with a few different
-// days of the month as the birth date, gives the same page and APIs on every one of those days.
-test('a year of daily visits looks the same for any day of the birth month', { skip: local }, async () => {
+// The same holds on every day of a year (one visit a day at noon UTC, for a few configured days of the month).
+test('same output on every day of a year for every configured day', { skip: local }, async () => {
   await stopShared()
   const dir = mkdtempSync(join(tmpdir(), 'weeks-test-'))
   const clock = join(dir, 'now')
   const day0 = Date.UTC(new Date().getUTCFullYear(), 0, 1, 12)
   writeFileSync(clock, String(day0))
-  const births = [...new Set([Number(BIRTH.slice(8, 10)), 1, 9, 16, 23, DAYS_IN_MONTH])].map(dayOf)
-  const runs = [] // per birth date: what the 366 visits saw
+  const configured = [...new Set([Number(BIRTH.slice(8, 10)), 1, 9, 16, 23, DAYS_IN_MONTH])].map(dayOf)
+  const runs = [] // per configured day: what the 366 visits saw
   try {
-    for (const b of births) { // one server at a time
+    for (const b of configured) { // one server at a time
       const a = await startApp(b, clock), seen = []
       try {
         for (let i = 0; i < 366; i++) {
@@ -176,5 +167,5 @@ test('a year of daily visits looks the same for any day of the birth month', { s
   const weeksChanged = runs[0].filter((s, i) => i && s.weeks !== runs[0][i - 1].weeks).length
   assert.ok(weeksChanged >= 50, `the clock moved the count (${weeksChanged} changes)`)
   const differ = runs[0].filter((s, i) => runs.some(r => r[i].key !== s.key)).length
-  assert.equal(differ, 0, `${differ} of 366 days look different for different days of birth`)
+  assert.equal(differ, 0, `${differ} of 366 days gave a different page or API answer`)
 })
