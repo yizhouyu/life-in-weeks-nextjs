@@ -456,6 +456,7 @@ export function createLifeEvents(sensitiveDates: SensitiveDates, derivedConfig: 
     "2026-09-05": [
       {
         headline: "🇲🇽 Mexico City",
+        description: "The Zócalo, the Anthropology Museum and Teotihuacan.",
         category: "travel"
       }
     ],
