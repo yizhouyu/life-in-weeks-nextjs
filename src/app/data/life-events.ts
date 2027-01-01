@@ -467,6 +467,13 @@ export function createLifeEvents(sensitiveDates: SensitiveDates, derivedConfig: 
         category: "travel"
       }
     ],
+    "2026-10-25": [
+      {
+        headline: "🏮 Shanghai & Hangzhou",
+        description: "Nanjing Road and the Bund in Shanghai, then Hangzhou, over the last week of October and the first week of November.",
+        category: "travel"
+      }
+    ],
     "2026-11-25": [
       {
         headline: "🌋 Guatemala & Belize",
