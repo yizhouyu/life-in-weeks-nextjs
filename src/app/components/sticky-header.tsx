@@ -1,8 +1,8 @@
 'use client'
 
 // StickyHeader Component - sticky bar above the grid with decade navigation and the
-// Standard/Compact switch. It sits directly above the grid, so it pins to the top of the
-// viewport as soon as the grid scrolls into view.
+// Standard/Compact switch. It sits directly above the grid, so it pins just under the site nav
+// (top: var(--nav-h)) as soon as the grid scrolls into view.
 
 import React, { useState, useEffect, useRef, RefObject } from 'react'
 import { getDecadeMilestones } from '../utils/date-processing'
@@ -32,7 +32,9 @@ export function StickyHeader({ years, gridRef, isCompactMode, setIsCompactMode }
       const grid = gridRef.current
       if (!bar || !grid) return
       const barRect = bar.getBoundingClientRect()
-      setIsStuck(barRect.top <= 0.5 && grid.getBoundingClientRect().bottom > barRect.bottom)
+      // it sticks under the site nav (its top is --nav-h), not at the top of the window
+      const stickAt = parseFloat(getComputedStyle(bar).top) || 0
+      setIsStuck(barRect.top <= stickAt + 0.5 && grid.getBoundingClientRect().bottom > barRect.bottom)
 
       const gridRect = grid.getBoundingClientRect()
       const y = barRect.bottom + 12

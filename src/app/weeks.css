@@ -45,7 +45,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 12px); }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + var(--bar-h) + 12px); }
 body { background: var(--bg); color: var(--ink); font: 400 18px/1.6 var(--font); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: hidden; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
@@ -58,30 +58,12 @@ ul { list-style: none; }
 
 .frame { max-width: 1440px; margin: 0 auto; padding: 16px; }
 
-/* ---------- YZY wordmark ---------- */
-.yzy { display: inline-flex; align-items: baseline; text-decoration: none; color: inherit; white-space: nowrap; }
-.yzy span { display: inline-block; will-change: transform; }
-.yzy .z { color: var(--accent); }
-.yzy.swap .y1 { animation: yzy-over .72s cubic-bezier(.65, 0, .25, 1); }
-.yzy.swap .y2 { animation: yzy-under .72s cubic-bezier(.65, 0, .25, 1); }
-.yzy.swap .z { animation: yzy-z .72s ease; }
-@keyframes yzy-over  { 0% { transform: none; } 50% { transform: translate(calc(var(--d) / 2), -.5em) scale(.9); } 100% { transform: translate(var(--d), 0); } }
-@keyframes yzy-under { 0% { transform: none; } 50% { transform: translate(calc(var(--d) / -2), .5em) scale(.9); } 100% { transform: translate(calc(var(--d) * -1), 0); } }
-@keyframes yzy-z { 50% { transform: scale(.82); } }
-
-/* ---------- Nav: hairline cells ---------- */
-.nav { display: flex; border: 1px solid var(--line); background: var(--bg); position: relative; z-index: 3; }
-.nav .brand { flex: 1; display: flex; align-items: center; gap: 14px; padding: 0 20px; height: 60px; min-width: 0; }
-.nav .brand .yzy { font: 900 26px/1 var(--font); font-stretch: 112%; letter-spacing: .01em; }
-.nav .brand .who { font: 600 13px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
-.nav .cells { display: flex; }
-/* pages of their own (Writing, Demos, Vlogs, Weeks) | sections of the home page (Now, About, Work), as on yizhouyu.dev */
-.nav .nav-sep { flex: none; width: 8px; border-left: 1px solid var(--line); background: var(--bg-2); }
-.nav .cells a, .nav .tt { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 20px; border: 0; border-left: 1px solid var(--line); font: 600 13px/1 var(--font); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--ink); background: none; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
-.nav .cells a:hover, .nav .tt:hover { background: var(--accent); color: var(--on-accent); }
-.nav .cells a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--accent); }
-.tt-icon { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
-.tt[data-state="dark"] .tt-icon { transform: rotate(180deg); }
+/* ---------- The site nav: in nav.css (a copy of yizhouyu.dev's), outside .frame; the page starts 18px under it (12px on
+   phones) and its box gets its own top line, as on the site's pages in this look. --nav-h: the nav's bottom once it sticks. */
+:root { --nav-h: 68px; }
+.snav-wrap ~ .frame { padding-top: 18px; }
+.snav-wrap ~ .frame > .page:first-child { border-top: 1px solid var(--line); }
+@media (max-width: 600px) { .snav-wrap ~ .frame { padding-top: 12px; } }
 
 /* ---------- Page shell ---------- */
 .page { border: 1px solid var(--line); border-top: 0; min-width: 0; }
@@ -149,7 +131,7 @@ a.btn.primary:hover > .arrow { transform: translateY(2px); }
 .legend .k-world { background: var(--bg); box-shadow: inset 0 0 0 1px var(--muted); width: 22px; }
 
 /* ---------- Sticky decade bar ---------- */
-.sticky-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: stretch; height: var(--bar-h); background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: box-shadow .2s; }
+.sticky-top { position: sticky; top: var(--nav-h); z-index: 20; display: flex; align-items: stretch; height: var(--bar-h); background: var(--bg); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); transition: box-shadow .2s; }
 .sticky-top.is-stuck { box-shadow: 0 1px 0 var(--line); }
 .bar-title { display: flex; align-items: center; padding: 0 20px; border-right: 1px solid var(--line); text-decoration: none; color: var(--ink); }
 .bar-title .d { font-size: 20px; line-height: 1; letter-spacing: 0; }
@@ -271,18 +253,10 @@ a.btn.primary:hover > .arrow { transform: translateY(2px); }
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   :root { --rail: 240px; }
-  .nav .brand .who { display: none; }
 }
 @media (max-width: 900px) {
+  :root { --nav-h: 107px; }
   .frame { padding: 10px; }
-  .nav { flex-wrap: wrap; }
-  .nav .brand { height: 56px; }
-  .nav .tt { order: 2; height: 56px; padding: 0 14px; }
-  /* the links on a row of their own that scrolls sideways, as on yizhouyu.dev: one line, never two */
-  .nav .cells { order: 3; width: 100%; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
-  .nav .cells::-webkit-scrollbar { display: none; }
-  .nav .cells a { height: 48px; padding: 0 16px; }
-  .nav .cells a:first-child { border-left: 0; }
   .hero { display: flex; flex-direction: column; }
   .hero-main { padding: 40px var(--gut) 36px; }
   .rail { border-left: 0; border-top: 1px solid var(--line); padding: 0; }
