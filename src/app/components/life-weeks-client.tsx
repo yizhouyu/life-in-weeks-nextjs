@@ -56,8 +56,10 @@ export function LifeWeeksClient({ lifeEvents, weeksConfig, years, weeksLived, re
   const gridRef = useRef<HTMLDivElement>(null)
 
   return (
+    <>
+    {/* the site nav sits outside the frame, as on yizhouyu.dev, so its width and place are the same on every page */}
+    <SiteNav />
     <div className="frame life-in-weeks-container">
-      <SiteNav />
       <main className="page life-in-weeks">
         <IntroContent
           lifeEvents={lifeEvents}
@@ -85,5 +87,6 @@ export function LifeWeeksClient({ lifeEvents, weeksConfig, years, weeksLived, re
       </main>
       <Footer />
     </div>
+    </>
   )
 }

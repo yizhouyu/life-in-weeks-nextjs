@@ -22,6 +22,7 @@ import { createDerivedConfig } from './config/app-config'
 import { LifeWeeksClient } from './components/life-weeks-client'
 import { weeksLived } from './utils/weeks-lived'
 import './weeks.css'
+import './nav.css'   // after weeks.css: the nav's own rules win, as on yizhouyu.dev
 
 // Rendered for every visit, never once at build time: a prebuilt page showed the week count of the day it was built
 // until the browser corrected it, so the number changed in front of the visitor.
