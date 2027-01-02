@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { EventsData } from '../data/life-events'
+import { Topo } from './topo'
 
 interface IntroContentProps {
   lifeEvents: EventsData
@@ -28,7 +29,8 @@ export function IntroContent({ lifeEvents, weeksLived, now }: IntroContentProps)
   const chapters = milestonesPassed + 1 // the first chapter starts at birth
 
   return (
-    <section className="hero" aria-labelledby="weeks-title">
+    <section className="hero bh" aria-labelledby="weeks-title">
+      <Topo />
       <div className="hero-main">
         <div className="sec-top"><span className="n">01</span><span className="cap">Life in weeks</span></div>
         <h1 className="d" id="weeks-title">
